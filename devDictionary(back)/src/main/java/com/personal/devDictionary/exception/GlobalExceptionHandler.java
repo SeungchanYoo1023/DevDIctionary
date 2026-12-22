@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(
                         new ErrorResponse(
-                                "Validation 에러", "입력값 확인하시오", fields
+                                "VALIDATION_ERROR", "입력값 확인하시오", fields
                         )
                 );
     }

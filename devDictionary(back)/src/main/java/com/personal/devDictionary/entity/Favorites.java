@@ -57,7 +57,7 @@ public class Favorites {
         if ((user_entries == null) == (entries == null)) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
-                    "Conflict",
+                    "CONFLICT",
                     "기본 단어와 개인 단어 중 하나만 선택해야 합니다."
             );
         }
