@@ -1,0 +1,194 @@
+/* =========================================================
+   1. 왼쪽 사이드바
+   ========================================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 258px;
+    padding: 28px 16px 18px;
+
+    background: #ffffff;
+    border-right: 1px solid #e7ece7;
+}
+
+/* 로고 */
+.logo_box{
+    padding: 4px 12px 36px;
+}
+
+.logo_box > a{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo_image {
+    display: block;
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 9px;
+}
+
+.logo_text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.logo_text strong {
+    font-size: 16px;
+    letter-spacing: -0.6px;
+}
+
+.logo_text span {
+    color: #96a49e;
+    font-size: 11px;
+}
+
+/* 탐색 메뉴 */
+.sidebar_nav {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.sidebar_group_title {
+    margin: 0 12px 10px;
+    color: #99a7a0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.language_title {
+    margin-top: 30px;
+}
+
+.sidebar_list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+}
+
+.sidebar_button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 43px;
+    padding: 0 13px;
+
+    color: #62736a;
+    background: transparent;
+    border: 0;
+    border-radius: 11px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: background 0.15s, color 0.15s;
+}
+
+.sidebar_button:hover {
+    color: #37695d;
+    background: #f3f8f3;
+}
+
+.sidebar_button.selected {
+    color: #396e5f;
+    background: #eaf3eb;
+}
+
+.sidebar_icon {
+    display: inline-flex;
+    justify-content: center;
+    width: 21px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.language_dot {
+    width: 9px;
+    height: 9px;
+    margin: 0 6px;
+    background: #b6cec1;
+    border-radius: 50%;
+}
+
+/* 사이드바 하단 안내 */
+.sidebar_bottom {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-top: 22px;
+    padding: 15px 12px;
+
+    background: #f5f8f4;
+    border: 1px solid #e9efe7;
+    border-radius: 13px;
+}
+
+.sidebar_bottom_icon {
+    color: #4b8574;
+    font-size: 22px;
+}
+
+.sidebar_bottom strong {
+    font-size: 12px;
+}
+
+.sidebar_bottom p {
+    margin: 2px 0 0;
+    color: #9aa69f;
+    font-size: 10px;
+}
+
+/* 작은 화면에서는 상단 스크롤 메뉴로 전환 */
+@media (max-width: 900px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 13px 16px;
+        border-right: 0;
+        border-bottom: 1px solid #e7ece7;
+    }
+
+    .logo_box {
+        padding: 0 0 12px;
+    }
+
+    .sidebar_nav {
+        overflow-x: auto;
+    }
+
+    .sidebar_group_title,
+    .sidebar_bottom {
+        display: none;
+    }
+
+    .sidebar_list {
+        flex-direction: row;
+        width: max-content;
+        margin-bottom: 5px;
+    }
+
+    .sidebar_button {
+        width: auto;
+        min-height: 35px;
+        padding: 0 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}

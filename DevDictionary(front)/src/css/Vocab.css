@@ -1,0 +1,193 @@
+/* =========================================================
+   1. 항목 추가 모달 배경
+   ========================================================= */
+
+.addVocab_box {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    background: rgba(31, 49, 40, 0.48);
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.addVocab_box.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* =========================================================
+   2. 모달 본문
+   ========================================================= */
+
+.addVocab_inner_box {
+    width: min(760px, 100%);
+    max-height: min(90vh, 880px);
+    overflow-y: auto;
+
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 25px 70px rgba(15, 35, 23, 0.17);
+}
+
+.addVocab_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid #edf1eb;
+}
+
+.addVocab_header h2 {
+    margin: 0 0 6px;
+    color: #2a4035;
+    font-size: 23px;
+}
+
+.addVocab_header p:last-child {
+    margin: 0;
+    color: #9aa89f;
+    font-size: 12px;
+}
+
+.modal_close_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    color: #718479;
+    background: #f4f7f3;
+    border: 0;
+    border-radius: 9px;
+    font-size: 23px;
+}
+
+.modal_close_button:hover {
+    background: #eaf1e8;
+}
+
+/* =========================================================
+   3. 입력 폼
+   ========================================================= */
+
+.addVocab_form {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+    padding: 28px 32px 32px;
+}
+
+.form_row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form_field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form_field > span {
+    color: #4b5e52;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form_field input,
+.form_field select,
+.form_field textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 12px 13px;
+
+    color: #3f5648;
+    background: #fbfcfa;
+    border: 1px solid #e1e9df;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+}
+
+.form_field textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.65;
+}
+
+.form_field input:focus,
+.form_field select:focus,
+.form_field textarea:focus {
+    border-color: #77a38b;
+    background: #fff;
+}
+
+.form_field input::placeholder,
+.form_field textarea::placeholder {
+    color: #a9b4aa;
+}
+
+.form_field .markdown_input {
+    min-height: 205px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+.form_field small {
+    color: #a0ada3;
+    font-size: 11px;
+}
+
+/* =========================================================
+   4. 모달 하단 버튼
+   ========================================================= */
+
+.form_actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 2px;
+    padding-top: 21px;
+    border-top: 1px solid #edf1eb;
+}
+
+@media (max-width: 600px) {
+    .addVocab_box {
+        padding: 10px;
+    }
+
+    .addVocab_header,
+    .addVocab_form {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .form_row {
+        grid-template-columns: 1fr;
+    }
+
+    .form_actions {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,491 @@
+/* =========================================================
+   1. 공통 레이아웃 / 컬러
+   ========================================================= */
+
+:root {
+    --color-primary: #477b6d;
+    --color-primary-dark: #386b5d;
+    --color-text: #293a34;
+    --color-muted: #8a9991;
+    --color-border: #e5ebe5;
+    --color-surface: #ffffff;
+    --color-page: #f7f8f5;
+}
+
+.app_layout {
+    min-height: 100vh;
+}
+
+.main_content {
+    min-height: 100vh;
+    margin-left: 258px;
+}
+
+.main_inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 30px 39px 70px;
+}
+
+/* =========================================================
+   2. 상단 바
+   ========================================================= */
+
+.top_box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    min-height: 80px;
+    padding: 16px 39px;
+
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.top_left,
+.top_right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top_left {
+    color: #9aa79e;
+    font-size: 12px;
+    letter-spacing: 0.045em;
+}
+
+.top_left strong {
+    color: #4a6557;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.breadcrumb_slash {
+    color: #c6d0c9;
+}
+
+.primary_button,
+.google_button,
+.secondary_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 41px;
+    padding: 0 17px;
+
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.primary_button {
+    color: #ffffff;
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.primary_button:hover {
+    background: var(--color-primary-dark);
+}
+
+.google_button,
+.secondary_button {
+    color: #4c6055;
+    background: #ffffff;
+    border: 1px solid #dae4dc;
+}
+
+.google_button:hover,
+.secondary_button:hover {
+    background: #f4f8f4;
+}
+
+.google_mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 20px;
+    height: 20px;
+
+    color: #4285f4;
+    font-weight: 900;
+    font-size: 17px;
+}
+
+/* =========================================================
+   3. 소개 배너
+   ========================================================= */
+
+.banner_box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    overflow: hidden;
+
+    min-height: 245px;
+    padding: 32px 42px;
+
+    background: linear-gradient(115deg, #eaf3e9, #f3f7ef 76%);
+    border: 1px solid #e4eee4;
+    border-radius: 20px;
+}
+
+.banner_content {
+    position: relative;
+    z-index: 1;
+}
+
+.banner_eyebrow,
+.section_eyebrow {
+    margin: 0 0 10px;
+    color: #6d9d84;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.banner_box h1 {
+    margin: 0 0 13px;
+    color: #2b5145;
+    font-size: clamp(23px, 2.6vw, 32px);
+    line-height: 1.45;
+    letter-spacing: -1px;
+}
+
+.banner_description {
+    margin: 0;
+    color: #799083;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.banner_graphic {
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 270px;
+}
+
+.graphic_window {
+    width: 240px;
+    padding: 16px;
+    transform: rotate(5deg);
+
+    background: #ffffff;
+    border: 1px solid #e2e9e1;
+    border-radius: 15px;
+    box-shadow: 0 18px 35px rgba(64, 96, 73, 0.09);
+}
+
+.window_dots {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.window_dots span {
+    width: 7px;
+    height: 7px;
+    background: #dce8dd;
+    border-radius: 50%;
+}
+
+.window_code {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #658373;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    white-space: pre;
+}
+
+/* =========================================================
+   4. 검색 / 선택 옵션
+   ========================================================= */
+
+.search_panel {
+    margin-top: 26px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(42, 68, 48, 0.025);
+}
+
+.search_form {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) 190px 175px;
+    gap: 12px;
+}
+
+.search_input_wrap {
+    position: relative;
+}
+
+.search_icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: #a2ada4;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.search_input_wrap input,
+.search_form select {
+    width: 100%;
+    height: 45px;
+    padding: 0 14px;
+
+    color: #47584c;
+    background: #fbfcfa;
+    border: 1px solid #e4eae3;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+}
+
+.search_input_wrap input {
+    padding-left: 45px;
+}
+
+.search_input_wrap input:focus,
+.search_form select:focus {
+    border-color: #78a28b;
+}
+
+.search_input_wrap input::placeholder {
+    color: #a7b2aa;
+}
+
+/* =========================================================
+   5. 라이브러리 제목 / 카테고리
+   ========================================================= */
+
+.library_heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 38px;
+}
+
+.library_heading h2 {
+    margin: 0 0 5px;
+    font-size: 24px;
+    letter-spacing: -0.8px;
+}
+
+.section_description {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.preview_notice {
+    padding: 7px 11px;
+    color: #7c9284;
+    background: #eaf1e9;
+    border-radius: 999px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.category_nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e7ece6;
+}
+
+.category_chip {
+    min-height: 35px;
+    padding: 0 16px;
+    color: #748578;
+    background: #fff;
+    border: 1px solid #e3ebe3;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.category_chip.selected {
+    color: #ffffff;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* =========================================================
+   6. 예시 카드 (실제 API 연결 전 UI)
+   ========================================================= */
+
+.list_heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 25px 0 15px;
+}
+
+.list_heading h3 {
+    margin: 0;
+    color: #3b5146;
+    font-size: 15px;
+}
+
+.list_heading span {
+    color: #9ba89e;
+    font-size: 11px;
+}
+
+.entry_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.entry_card {
+    display: flex;
+    flex-direction: column;
+    min-height: 210px;
+    padding: 22px;
+
+    background: #fff;
+    border: 1px solid #e5ebe5;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(45, 70, 52, 0.02);
+}
+
+.entry_card_top,
+.entry_card_bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.entry_language {
+    padding: 5px 10px;
+    color: #507a66;
+    background: #eaf4eb;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.entry_type {
+    color: #a1ada4;
+    font-size: 11px;
+}
+
+.entry_card h4 {
+    overflow-wrap: anywhere;
+    margin: 20px 0 8px;
+    color: #273d33;
+    font-size: 17px;
+    letter-spacing: -0.4px;
+}
+
+.entry_description {
+    flex: 1;
+    margin: 0 0 20px;
+    color: #87968c;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.entry_card_bottom {
+    padding-top: 14px;
+    border-top: 1px solid #f0f3ee;
+}
+
+.entry_category,
+.entry_return {
+    overflow: hidden;
+    color: #7f9184;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entry_return {
+    color: #518471;
+    font-family: Consolas, monospace;
+}
+
+/* =========================================================
+   7. 화면 크기별 반응형 레이아웃
+   ========================================================= */
+
+@media (max-width: 1200px) {
+    .entry_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search_form {
+        grid-template-columns: 1fr 160px 155px;
+    }
+}
+
+@media (max-width: 900px) {
+    .main_content {
+        margin-left: 0;
+    }
+
+    .main_inner {
+        padding: 24px 20px 60px;
+    }
+
+    .top_box {
+        padding: 15px 20px;
+    }
+}
+
+@media (max-width: 680px) {
+    .top_box {
+        flex-wrap: wrap;
+    }
+
+    .top_right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .banner_box {
+        padding: 28px;
+    }
+
+    .banner_graphic {
+        display: none;
+    }
+
+    .search_form,
+    .entry_grid {
+        grid-template-columns: 1fr;
+    }
+
+    .library_heading {
+        align-items: flex-start;
+    }
+
+    .preview_notice {
+        display: none;
+    }
+
+    .desktop_break {
+        display: none;
+    }
+}
