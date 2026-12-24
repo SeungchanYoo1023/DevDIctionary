@@ -1,6 +1,9 @@
 package com.personal.devDictionary.entity;
 
 import jakarta.persistence.*;
+import org.springframework.cglib.core.Local;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "categories")
@@ -16,6 +19,9 @@ public class Categories {
     @JoinColumn(name = "user_id")
     private Users users;
 
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
     protected Categories() {}
 
     public Categories(String name) {
@@ -27,7 +33,16 @@ public class Categories {
         this.users = users;
     }
 
+    @PrePersist
+    private void setCreatedAt(){
+        createdAt = LocalDateTime.now();
+    }
+
     public Long getId() {return id;}
     public String getName() {return name;}
     public Users getUsers() {return users;}
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

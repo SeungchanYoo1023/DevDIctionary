@@ -11,7 +11,7 @@ public interface UserRepository extends JpaRepository<Users, Long> {
 
     Optional<Users> findByEmail(String email);
 
-    Optional<Users> findByGoogle_sub(String google_sub);
+    Optional<Users> findByGoogleSub(String googleSub);
 
     boolean existsByEmail(String email);
 }

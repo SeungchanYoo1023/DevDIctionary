@@ -59,11 +59,13 @@ public class UserService {
     public Users login(LoginRequest request){
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
-        String passwordHash = encoder.encode(request.password());
-
         Users user = userRepository.findByEmail(email).orElse(null);
 
-        if(user == null || !user.getPasswordHash().equals(passwordHash)){
+        if(
+            user == null ||
+            user.getPasswordHash() == null ||
+            !encoder.matches(request.password(),user.getPasswordHash())
+        ){
             throw new ApiException(
                     HttpStatus.UNAUTHORIZED,
                     "LOGIN_FAILED",

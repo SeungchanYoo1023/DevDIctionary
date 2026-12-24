@@ -22,17 +22,17 @@ public class Users {
     @Column
     private String passwordHash;
 
-    @Column(unique = true)
-    private String google_sub;
+    @Column(name = "google_sub", unique = true)
+    private String googleSub;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     protected Users() {}
 
-    public Users(String name, String email, String passwordHash, String google_sub) {
+    public Users(String name, String email, String passwordHash, String googleSub) {
 
-        if ((passwordHash == null) == (google_sub == null)) {
+        if ((passwordHash == null) == (googleSub == null)) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "Conflict",
@@ -41,6 +41,8 @@ public class Users {
         }
         this.name = name;
         this.email = email;
+        this.passwordHash = passwordHash;
+        this.googleSub = googleSub;
     }
 
     @PrePersist
@@ -64,8 +66,8 @@ public class Users {
         return passwordHash;
     }
 
-    public String getGoogle_sub() {
-        return google_sub;
+    public String getGoogleSub() {
+        return googleSub;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -34,6 +34,7 @@ public class Personal_entries {
         this.content = content;
     }
 
+    @PrePersist
     @PreUpdate
     private void setUpdatedAt(){
         updatedAt = LocalDateTime.now();
