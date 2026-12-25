@@ -7,18 +7,18 @@ import java.time.LocalDateTime;
 //기본 제공되는 코드의 내용을 수정시 들어가는 테이블
 @Entity
 @Table(name = "personal_entries")
-public class Personal_entries {
+public class Personal_entry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private Users users;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "entry_id", nullable = false)
-    private Entries entries;
+    private Entry entry;
 
     @Column(name = "content", columnDefinition = "MEDIUMTEXT")
     private String content;
@@ -26,11 +26,11 @@ public class Personal_entries {
     @Column(name = "updatedAt", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Personal_entries(){};
+    protected Personal_entry(){};
 
-    public Personal_entries(Users users, Entries entries, String content) {
-        this.users = users;
-        this.entries = entries;
+    public Personal_entry(User user, Entry entry, String content) {
+        this.user = user;
+        this.entry = entry;
         this.content = content;
     }
 
@@ -41,7 +41,11 @@ public class Personal_entries {
     }
 
     public Long getId() {return id;}
-    public Users getUsers() {return users;}
-    public Entries getEntries() {return entries;}
+    public User getUser() {return user;}
+    public Entry getEntry() {return entry;}
     public String getContent() {return content;}
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 }

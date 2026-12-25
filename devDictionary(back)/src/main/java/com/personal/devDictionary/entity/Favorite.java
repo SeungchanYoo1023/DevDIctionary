@@ -9,37 +9,37 @@ import java.time.LocalDateTime;
 //즐겨찾기
 @Entity
 @Table(name = "favorites")
-public class Favorites {
+public class Favorite {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private Users users;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "entry_id")
-    private Entries entries;
+    private Entry entry;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_entry_id")
-    private User_entries user_entries;
+    private User_entry user_entry;
 
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
-    protected Favorites() {
+    protected Favorite() {
     }
 
-    public Favorites(Users users, Entries entries) {
-        this.users = users;
-        this.entries = entries;
+    public Favorite(User user, Entry entry) {
+        this.user = user;
+        this.entry = entry;
     }
 
-    public Favorites(Users users, User_entries user_entries) {
-        this.users = users;
-        this.user_entries = user_entries;
+    public Favorite(User user, User_entry user_entry) {
+        this.user = user;
+        this.user_entry = user_entry;
     }
 
     @PrePersist
@@ -54,7 +54,7 @@ public class Favorites {
     }
 
     private void checkValidation() {
-        if ((user_entries == null) == (entries == null)) {
+        if ((user_entry == null) == (entry == null)) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "CONFLICT",

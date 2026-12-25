@@ -3,7 +3,7 @@ package com.personal.devDictionary.controller;
 import com.personal.devDictionary.dto.LoginRequest;
 import com.personal.devDictionary.dto.SignUpRequest;
 import com.personal.devDictionary.dto.UserResponse;
-import com.personal.devDictionary.entity.Users;
+import com.personal.devDictionary.entity.User;
 import com.personal.devDictionary.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -28,7 +28,7 @@ public class UserController {
             HttpServletRequest httpRequest
     ){
 
-        Users user = userService.login(request);
+        User user = userService.login(request);
 
         HttpSession session = httpRequest.getSession(true);
         httpRequest.changeSessionId();

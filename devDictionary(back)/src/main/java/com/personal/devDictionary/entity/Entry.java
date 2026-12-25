@@ -7,14 +7,14 @@ import java.time.LocalDateTime;
 //기본적으로 제공되는 코드 데이터
 @Entity
 @Table(name = "entries")
-public class Entries {
+public class Entry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subcategory_id")
-    private SubCategories subCategories;
+    private SubCategory subCategories;
 
     @Column(name = "title", length = 200, nullable = false)
     private String title;
@@ -40,9 +40,9 @@ public class Entries {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Entries(){}
+    protected Entry(){}
 
-    public Entries(String title, String type, String description, String parameter, String return_value, String content) {
+    public Entry(String title, String type, String description, String parameter, String return_value, String content) {
         this.title = title;
         this.type = type;
         this.description = description;
@@ -63,7 +63,7 @@ public class Entries {
     }
 
     public Long getId() {return id;}
-    public SubCategories getSubCategories() {return subCategories;}
+    public SubCategory getSubCategories() {return subCategories;}
     public String getTitle() {return title;}
     public String getType() {return type;}
     public String getDescription() {return description;}

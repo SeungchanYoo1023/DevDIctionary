@@ -3,7 +3,7 @@ package com.personal.devDictionary.service;
 import com.personal.devDictionary.dto.LoginRequest;
 import com.personal.devDictionary.dto.SignUpRequest;
 import com.personal.devDictionary.dto.UserResponse;
-import com.personal.devDictionary.entity.Users;
+import com.personal.devDictionary.entity.User;
 import com.personal.devDictionary.exception.ApiException;
 import com.personal.devDictionary.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +47,7 @@ public class UserService {
 
         String passwordHash = encoder.encode(request.password());
 
-        Users user = new Users(name, email, passwordHash, null);
+        User user = new User(name, email, passwordHash, null);
 
         userRepository.save(user);
 
@@ -56,10 +56,10 @@ public class UserService {
 
     //로그인
     @Transactional(readOnly = true)
-    public Users login(LoginRequest request){
+    public User login(LoginRequest request){
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
-        Users user = userRepository.findByEmail(email).orElse(null);
+        User user = userRepository.findByEmail(email).orElse(null);
 
         if(
             user == null ||
@@ -78,7 +78,7 @@ public class UserService {
 
     //회원 조회
     @Transactional(readOnly = true)
-    public Users require(Long id){
+    public User require(Long id){
         return userRepository.findById(id)
                 .orElseThrow(
                         () -> new ApiException(

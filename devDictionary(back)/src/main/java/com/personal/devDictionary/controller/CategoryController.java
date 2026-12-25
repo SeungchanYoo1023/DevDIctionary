@@ -1,11 +1,11 @@
 package com.personal.devDictionary.controller;
 
+import com.personal.devDictionary.common.Common;
 import com.personal.devDictionary.dto.CategoryRequest;
 import com.personal.devDictionary.dto.CategoryResponse;
 import com.personal.devDictionary.exception.ApiException;
 import com.personal.devDictionary.service.CategoryService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,14 +21,15 @@ public class CategoryController {
 
     @GetMapping
     public List<CategoryResponse> getCategories(HttpServletRequest request){
-        Long userId = verifyUser(request);
+        Long userId = Common.verifyUser(request);
 
         return categoryService.getCategories(userId);
     }
 
     @PostMapping("/new")
+    @ResponseStatus(HttpStatus.CREATED)
     public void addCategory(@RequestBody @Valid CategoryRequest request, HttpServletRequest httpServletRequest){
-        Long userId = verifyUser(httpServletRequest);
+        Long userId = Common.verifyUser(httpServletRequest);
         if(userId == null){
             throw new ApiException(
                     HttpStatus.UNAUTHORIZED,
@@ -40,13 +41,24 @@ public class CategoryController {
         categoryService.addCategory(request.name(),userId);
     }
 
-    private Long verifyUser(HttpServletRequest request){
-        HttpSession session = request.getSession(false);
+    //수정
+    @PutMapping("/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeCategory(@Valid @RequestBody CategoryRequest request,
+                               @PathVariable Long categoryId,
+                               HttpServletRequest httpServletRequest){
+        Long userId = Common.verifyUser(httpServletRequest);
 
-        if (session == null) {
-            return null;
-        }
+        categoryService.changeCategoryName(categoryId, request.name(), userId);
+    }
 
-        return (Long) session.getAttribute("LOGIN_USER_ID");
+    //삭제
+    @DeleteMapping("/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategory(@PathVariable Long categoryId,
+                               HttpServletRequest httpServletRequest){
+        Long userId = Common.verifyUser(httpServletRequest);
+
+        categoryService.deleteCategory(categoryId, userId);
     }
 }

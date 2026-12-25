@@ -7,18 +7,18 @@ import java.time.LocalDateTime;
 //기본 제공되는 코드정보 외에 유저 개인이 등록하는 정보
 @Entity
 @Table(name = "user_entries")
-public class User_entries {
+public class User_entry {
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
-    private Users users;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subcategory_id")
-    private SubCategories subCategories;
+    private SubCategory subCategory;
 
     @Column(name = "title", length = 200, nullable = false)
     private String title;
@@ -44,11 +44,11 @@ public class User_entries {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected User_entries(){}
+    protected User_entry(){}
 
-    public User_entries(Users users, SubCategories subCategories, String title, String type, String description, String parameter, String return_value, String content) {
-        this.users = users;
-        this.subCategories = subCategories;
+    public User_entry(User user, SubCategory subCategory, String title, String type, String description, String parameter, String return_value, String content) {
+        this.user = user;
+        this.subCategory = subCategory;
         this.title = title;
         this.type = type;
         this.description = description;
@@ -69,8 +69,8 @@ public class User_entries {
     }
 
     public Long getId() {return id;}
-    public Users getUsers() {return users;}
-    public SubCategories getSubCategories() {return subCategories;}
+    public User getUser() {return user;}
+    public SubCategory getSubCategory() {return subCategory;}
     public String getTitle() {return title;}
     public String getType() {return type;}
     public String getDescription() {return description;}

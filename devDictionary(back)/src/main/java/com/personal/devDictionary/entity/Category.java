@@ -1,36 +1,37 @@
 package com.personal.devDictionary.entity;
 
 import jakarta.persistence.*;
-import org.springframework.cglib.core.Local;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "categories")
-public class Categories {
+public class Category {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @Column(nullable = false, length = 100)
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private Users users;
+    private User user;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    protected Categories() {}
+    protected Category() {}
 
-    public Categories(String name) {
+    public Category(String name) {
         this.name = name;
     }
 
-    public Categories(String name, Users users) {
+    public Category(String name, User user) {
         this.name = name;
-        this.users = users;
+        this.user = user;
     }
 
     @PrePersist
@@ -40,7 +41,7 @@ public class Categories {
 
     public Long getId() {return id;}
     public String getName() {return name;}
-    public Users getUsers() {return users;}
+    public User getUser() {return user;}
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

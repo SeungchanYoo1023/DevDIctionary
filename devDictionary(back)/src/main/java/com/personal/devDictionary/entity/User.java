@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-public class Users {
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,9 +28,9 @@ public class Users {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected Users() {}
+    protected User() {}
 
-    public Users(String name, String email, String passwordHash, String googleSub) {
+    public User(String name, String email, String passwordHash, String googleSub) {
 
         if ((passwordHash == null) == (googleSub == null)) {
             throw new ApiException(
