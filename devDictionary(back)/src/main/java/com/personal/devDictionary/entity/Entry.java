@@ -14,7 +14,7 @@ public class Entry {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subcategory_id")
-    private SubCategory subCategories;
+    private SubCategory subCategory;
 
     @Column(name = "title", length = 200, nullable = false)
     private String title;
@@ -42,7 +42,8 @@ public class Entry {
 
     protected Entry(){}
 
-    public Entry(String title, String type, String description, String parameter, String return_value, String content) {
+    public Entry(SubCategory subCategory, String title, String type, String description, String parameter, String return_value, String content) {
+        this.subCategory = subCategory;
         this.title = title;
         this.type = type;
         this.description = description;
@@ -63,7 +64,7 @@ public class Entry {
     }
 
     public Long getId() {return id;}
-    public SubCategory getSubCategories() {return subCategories;}
+    public SubCategory getSubCategory() {return subCategory;}
     public String getTitle() {return title;}
     public String getType() {return type;}
     public String getDescription() {return description;}
