@@ -10,32 +10,29 @@ public record EntryListResponse(
         String type,
         String description,
         Long subCategoryId,
-        String subCategoryName,
-        EntrySourceType sourceType
+        String subCategoryName
 ) {
     // 일반 Entry
-    public static EntryResponse from(Entry entry) {
-        return new EntryResponse(
+    public static EntryListResponse from(Entry entry) {
+        return new EntryListResponse(
                 entry.getId(),
                 entry.getTitle(),
                 entry.getType(),
                 entry.getDescription(),
                 entry.getSubCategory().getId(),
-                entry.getSubCategory().getName(),
-                EntrySourceType.DEFAULT
+                entry.getSubCategory().getName()
         );
     }
 
     // 사용자 Entry
-    public static EntryResponse from(User_entry entry) {
-        return new EntryResponse(
+    public static EntryListResponse from(User_entry entry) {
+        return new EntryListResponse(
                 entry.getId(),
                 entry.getTitle(),
                 entry.getType(),
                 entry.getDescription(),
                 entry.getSubCategory().getId(),
-                entry.getSubCategory().getName(),
-                EntrySourceType.PERSONAL
+                entry.getSubCategory().getName()
         );
     }
 }
