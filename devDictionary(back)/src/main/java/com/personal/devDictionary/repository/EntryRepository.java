@@ -26,13 +26,13 @@ public interface EntryRepository extends JpaRepository<Entry, Long> {
             @Param("categoryId") Long categoryId,
             @Param("keyword") String keyword);
 
-    //서브 카테고리에 따라 내용물 반환
+    //세부 카테고리에 따라 내용물 반환
     List<Entry> findBySubCategory(SubCategory subCategory);
 
     //제목과 내용에서 검색어가 포함된 내용물 반환
     List<Entry> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(String title, String content);
 
-    //특정 서브카테고리의 검색어
+    //특정 세부카테고리의 검색어
     @Query("""
             SELECT e FROM Entry e
             WHERE e.subCategory.id = :subCategoryId

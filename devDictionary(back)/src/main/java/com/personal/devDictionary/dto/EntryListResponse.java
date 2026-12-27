@@ -10,7 +10,8 @@ public record EntryListResponse(
         String type,
         String description,
         Long subCategoryId,
-        String subCategoryName
+        String subCategoryName,
+        EntrySourceType sourceType
 ) {
     // 일반 Entry
     public static EntryListResponse from(Entry entry) {
@@ -20,7 +21,8 @@ public record EntryListResponse(
                 entry.getType(),
                 entry.getDescription(),
                 entry.getSubCategory().getId(),
-                entry.getSubCategory().getName()
+                entry.getSubCategory().getName(),
+                EntrySourceType.DEFAULT
         );
     }
 
@@ -32,7 +34,8 @@ public record EntryListResponse(
                 entry.getType(),
                 entry.getDescription(),
                 entry.getSubCategory().getId(),
-                entry.getSubCategory().getName()
+                entry.getSubCategory().getName(),
+                EntrySourceType.PERSONAL
         );
     }
 }

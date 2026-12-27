@@ -73,7 +73,7 @@ public class SubCategoryService {
             throw new ApiException(
                     HttpStatus.FORBIDDEN,
                     "NO_PERMISSION",
-                    "다른 사용자의 카테고리에 서브카테고리를 등록할 수 없습니다."
+                    "다른 사용자의 카테고리에 세부카테고리를 등록할 수 없습니다."
             );
         }
 
@@ -116,7 +116,7 @@ public class SubCategoryService {
     // 등록할 이름 조건 확인
     private String checkNameCondition(String subCategoryName){
         if (subCategoryName == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "서브카테고리 이름을 입력해주세요.");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "세부카테고리 이름을 입력해주세요.");
         }
         String name = subCategoryName.trim();
 
@@ -165,24 +165,24 @@ public class SubCategoryService {
         return user;
     }
 
-    //서브 카테고리 찾기
+    //세부 카테고리 찾기
     private SubCategory findSubCategory(Long id){
         return subCategoryRepository.findById(id).orElseThrow(
                 ()-> new ApiException(
                         HttpStatus.NOT_FOUND,
                         "CANNOT_FIND_TARGET",
-                        "해당 서브 카테고리를 찾을 수 없습니다."
+                        "해당 세부 카테고리를 찾을 수 없습니다."
                 )
         );
     }
 
     //해당 오브젝트에 대한 유저 권한 확이
     private void checkUserPermission(SubCategory subCategory, User user){
-        // 공용 서브카테고리는 조회할 수 있지만 수정/삭제는 금지.
+        // 공용 세부카테고리는 조회할 수 있지만 수정/삭제는 금지.
         if (subCategory.getUser() == null ||
                 !subCategory.getUser().getId().equals(user.getId())) {
             throw new ApiException(
-                    HttpStatus.FORBIDDEN, "NO_PERMISSION", "해당 서브 카테고리에 대한 권한이 없습니다."
+                    HttpStatus.FORBIDDEN, "NO_PERMISSION", "해당 세부 카테고리에 대한 권한이 없습니다."
             );
         }
 

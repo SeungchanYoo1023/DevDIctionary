@@ -1,6 +1,7 @@
 package com.personal.devDictionary.entity;
 
 import jakarta.persistence.*;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +22,7 @@ public class Personal_entry {
     private Entry entry;
 
     @Column(name = "content", columnDefinition = "MEDIUMTEXT")
+    @Setter
     private String content;
 
     @Column(name = "updatedAt", nullable = false)

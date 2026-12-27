@@ -1,29 +1,366 @@
 package com.personal.devDictionary.service;
+
+import com.personal.devDictionary.common.EntrySourceType;
+import com.personal.devDictionary.dto.*;
+import com.personal.devDictionary.entity.*;
+import com.personal.devDictionary.exception.ApiException;
+import com.personal.devDictionary.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.hibernate.query.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
 /*
-    *사용자는 Entry 테이블 수정에 대한 권한이 없음
+        *사용자는 Entry 테이블 수정에 대한 권한이 없음
 
     1. 엔트리 반환시에 퍼스널 엔트리에 유저 아이디와 엔트리 아이디가 둘 다 맞다면 퍼스널 엔트리의 컨텐트를 반환
     2. 퍼스너 엔트리 수정시에 수정할 엔트리와 유저 아이디가 테이블에 존재하는지 찾고 없다면 추가 저장, 있다면 해당 듀플를 수정
     3. 화면에 복구 버튼을 두어 서버에서 제공하는 내용으로 초기화 하게끔 delete를 부여. 유저 아이디 확인 필요
 
     검색 조건
-    1. 카테고리가 All일 경우, 엔트리와 유저 아이디를 확인하여 퍼스널 엔트리 내용물 모두 반환
-    2. 특정 카테고리에서 서브카테고리가 All라면 각 엔트리들의 서브카테고리를 확인하고
-       그 서브카테고리의 카테고리ID를 확인하여 조건에 맞는 애들만 반환
-    3. 서브카테고리가 특정 id로 선택 되었다면 각 엔트리들의 서브카테고리를 확인하여 반환
-
-    필터 순서
-    keyword -> subcategory -> category -> 전체
+        1. 카테고리가 All일 경우, 엔트리와 유저 아이디를 확인하여 퍼스널 엔트리 내용물 모두 반환
+        2. 특정 카테고리에서 세부카테고리가 All라면 각 엔트리들의 세부카테고리를 확인하고
+            그 세부카테고리의 카테고리ID를 확인하여 조건에 맞는 애들만 반환
+        3. 세부카테고리가 특정 id로 선택 되었다면 각 엔트리들의 세부카테고리를 확인하여 반환
 
 */
-
-import com.personal.devDictionary.repository.EntryRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class EntryService {
     private final EntryRepository entryRepository;
+    private final UserEntryRepository userEntryRepository;
+    private final CategoryRepository categoryRepository;
+    private final SubCategoryRepository subCategoryRepository;
+    private final PersonalEntryRepository personalEntryRepository;
+    private final UserRepository userRepository;
 
+    //==============================단일 조회==============================
+    @Transactional(readOnly = true)
+    public EntryDetailResponse searchEntry(Long entryId, EntrySourceType sourceType, Long userId) {
+        // 1. 기본 Entry 조회
+        if (sourceType == EntrySourceType.DEFAULT) {
+            Entry entry = entryRepository.findById(entryId)
+                    .orElseThrow(() -> new ApiException(
+                            HttpStatus.NOT_FOUND,
+                            "NOT_EXIST",
+                            "해당 항목을 찾을 수 없습니다."
+                    ));
+
+            // 로그인한 경우 개인 수정본 확인
+            if (userId != null) {
+                Personal_entry personalEntry = personalEntryRepository
+                        .findByUser_IdAndEntry_Id(userId, entryId)
+                        .orElse(null);
+
+                if (personalEntry != null) {
+                    return EntryDetailResponse.from(
+                            entry,
+                            personalEntry.getContent()
+                    );
+                }
+            }
+
+            // 개인 수정본이 없으면 원본 반환
+            return EntryDetailResponse.from(entry);
+        }
+
+        // 2. 개인 Entry 조회
+        if (sourceType == EntrySourceType.PERSONAL) {
+
+            User_entry entry = userEntryRepository.findById(entryId)
+                    .orElseThrow(() -> new ApiException(
+                            HttpStatus.NOT_FOUND,
+                            "NOT_EXIST",
+                            "해당 항목을 찾을 수 없습니다."
+                    ));
+
+            // 작성자만 조회 가능
+            if (!Objects.equals(entry.getUser().getId(), userId)) {
+                throw new ApiException(
+                        HttpStatus.FORBIDDEN,
+                        "NO_PERMISSION",
+                        "해당 항목에 접근할 수 없습니다."
+                );
+            }
+
+            return EntryDetailResponse.from(entry);
+        }
+
+        throw new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_SOURCE_TYPE",
+                "올바르지 않은 Entry 종류입니다."
+        );
+    }
+
+    //==============================리스트 조회==============================
+    @Transactional(readOnly = true)
+    public EntryPageResponse getEntries(EntrySearchRequest request, Long userId) {
+        List<EntryListResponse> entryListResponses = new ArrayList<>();
+
+        String keyword = request.keyword();
+        Integer page = request.page();
+        String sort = request.sort();
+        int size = 48;
+
+        if (page < 0 || !Set.of("byName", "current").contains(sort)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_QUERY",
+                    "페이지 조건 잘못됨"
+            );
+        }
+
+        Category category =
+                request.categoryId() == null ? null : categoryRepository.findById(request.categoryId())
+                        .orElseThrow(
+                                () -> new ApiException(
+                                        HttpStatus.NOT_FOUND,
+                                        "CANNOT_FIND_CATEGORY",
+                                        "해당 카테고리를 찾을 수 없습니다."
+                                )
+                        );
+        SubCategory subCategory = request.subCategoryId() == null ? null : subCategoryRepository.findById(request.subCategoryId())
+                .orElseThrow(
+                        () -> new ApiException(
+                                HttpStatus.NOT_FOUND,
+                                "CANNOT_FIND_SUBCATEGORY",
+                                "해당 세부 카테고리를 찾을 수 없습니다."
+                        )
+                );
+
+        boolean loginCheck = userId != null;
+
+        //카테 o 세부카테 o 키워드 o
+        if (subCategory != null && request.keyword() != null) {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.searchBySubCategoryAndKeywordOrderByIdDesc(subCategory.getId(), keyword, userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+
+            List<Entry> entries = entryRepository.searchBySubCategoryAndKeyword(subCategory.getId(), keyword);
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        //카테 o 세부카테x 키워드 o
+        else if (category != null && keyword != null) {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.searchByCategoryAndKeywordOrderByIdDesc(category.getId(), keyword, userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+            List<Entry> entries = entryRepository.searchByCategoryAndKeyword(category.getId(), keyword);
+
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        //카테 o 세부카테o 키워드 x
+        else if (subCategory != null) {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.findBySubCategoryAndUser_IdOrderByIdDesc(subCategory, userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+            List<Entry> entries = entryRepository.findBySubCategory(subCategory);
+
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        //카테 x 세부카테x 키워드 o
+        else if (keyword != null) {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.searchByKeyword(keyword, userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+            List<Entry> entries = entryRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(keyword, keyword);
+
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        //카테 o 세부카테x 키워드 x
+        else if (category != null) {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.findBySubCategory_Category_IdAndUser_IdOrderByIdDesc(category.getId(), userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+            List<Entry> entries = entryRepository.findBySubCategory_Category_Id(category.getId());
+
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        //카테 x 세부카테x 키워드 x
+        else {
+            if (loginCheck) {
+                List<User_entry> userEntries =
+                        userEntryRepository.findByUser_IdOrderByIdDesc(userId);
+
+                for (User_entry entry : userEntries) {
+                    entryListResponses.add(EntryListResponse.from(entry));
+                }
+            }
+            List<Entry> entries = entryRepository.findAll();
+
+            for (Entry entry : entries) {
+                entryListResponses.add(EntryListResponse.from(entry));
+            }
+        }
+
+        if (sort.equals("byName")) {
+            entryListResponses.sort(Comparator.comparing(EntryListResponse::title));
+        }
+
+        int start = (int) Math.min((long) page * size, entryListResponses.size());
+        int end = (int) Math.min((long) start + size, entryListResponses.size());
+
+        List<EntryListResponse> content =
+                new ArrayList<>(entryListResponses.subList(start, end));
+
+        boolean hasNext = end < entryListResponses.size();
+
+        return new EntryPageResponse(content, hasNext);
+    }
+
+    //==============================등록==============================
+    // 1. 공용 Entry의 새로운 Content 등록 or 수정
+    @Transactional
+    public EntryDetailResponse editContent(Long entryId, Long userId, String content) {
+        User user = findUser(userId);
+
+        Entry entry = entryRepository.findById(entryId).orElseThrow(
+                () -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "NOT_EXIST",
+                        "해당 항목을 찾을 수 없습니다."
+                )
+        );
+
+        Personal_entry personalEntry = personalEntryRepository.findByUser_IdAndEntry_Id(userId,entryId).orElse(null);
+        String checkedContent = content == null ? "" : content;
+
+        if (personalEntry != null) {
+            personalEntry.setContent(checkedContent);
+            personalEntryRepository.flush();
+
+            return EntryDetailResponse.from(entry, personalEntry.getContent());
+        }
+
+        Personal_entry newPersonalEntry = new Personal_entry(user,entry,checkedContent);
+        personalEntryRepository.save(newPersonalEntry);
+
+        return EntryDetailResponse.from(entry, newPersonalEntry.getContent());
+    }
+
+    // 2. 개인 Entry 등록
+    @Transactional
+    public EntryDetailResponse createEntry(NewEntryRequest request, Long userId){
+        User user = findUser(userId);
+        Category category = categoryRepository.findById(request.categoryId()).orElseThrow(
+                ()-> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "CANNOT_FIND_CATEGORY",
+                        "해당 카테고리를 찾을 수 없습니다."
+                )
+        );
+        SubCategory subCategory = subCategoryRepository.findById(request.subCategoryId()).orElseThrow(
+                ()-> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "CANNOT_FIND_SUBCATEGORY",
+                        "세부 카테고리를 찾을 수 없습니다."
+                )
+        );
+
+        //해당 카테고리에 종속된 세부카테고리가 아닐 시 예외처리
+        if (!Objects.equals(
+                category.getId(),
+                subCategory.getCategory().getId()
+        )) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_CATEGORY",
+                    "카테고리와 세부 카테고리가 일치하지 않습니다."
+            );
+        }
+
+        //해당 세부카테고리를 등록한 유저가 아닐 시에 예외처리
+        User owner = subCategory.getUser();
+        if (owner != null && !Objects.equals(owner.getId(), userId)) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "NO_PERMISSION",
+                    "해당 세부 카테고리에 등록할 수 없습니다."
+            );
+        }
+
+        User_entry newEntry = new User_entry(
+                user,
+                subCategory,
+                request.title(),
+                request.type(),
+                request.description(),
+                request.parameter(),
+                request.returnValue(),
+                request.content()
+        );
+
+        userEntryRepository.save(newEntry);
+
+        return EntryDetailResponse.from(newEntry);
+    }
+
+    //==============================수정==============================
+
+    //==============================삭제==============================
+
+    //==============================공용==============================
+    private User findUser(Long userId){
+        if (userId == null) {
+            throw new ApiException(
+                    HttpStatus.UNAUTHORIZED,
+                    "AUTH_REQUIRED",
+                    "로그인 후 이용 가능합니다."
+            );
+        }
+
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "CANNOT_FIND_USER_INFO",
+                        "유저 정보를 찾을 수 없습니다."
+                )
+        );
+
+        return user;
+    }
 }
