@@ -1,15 +1,87 @@
 package com.personal.devDictionary.controller;
 
+import com.personal.devDictionary.common.Common;
+import com.personal.devDictionary.common.EntrySourceType;
+import com.personal.devDictionary.dto.DetailResponse;
+import com.personal.devDictionary.dto.EntryPageResponse;
+import com.personal.devDictionary.dto.EntryRequest;
+import com.personal.devDictionary.dto.EntrySearchRequest;
 import com.personal.devDictionary.service.EntryService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/entry")
 @RequiredArgsConstructor
 public class EntryController {
     private final EntryService entryService;
 
-    
+    //단일 조회
+    @GetMapping("/{entryId}")
+    public ResponseEntity<DetailResponse> getEntry(
+            @PathVariable Long entryId,
+            @RequestParam EntrySourceType sourceType,
+            HttpServletRequest request
+    ) {
+        Long userId = Common.verifyUser(request);
+
+        DetailResponse response = entryService.searchEntry(entryId, sourceType, userId);
+        return ResponseEntity.ok(response);
+    }
+
+    //검색 리스트 조회
+    @GetMapping
+    public ResponseEntity<EntryPageResponse> getEntries(@RequestBody EntrySearchRequest request, HttpServletRequest httpServletRequest) {
+        Long userId = Common.verifyUser(httpServletRequest);
+
+        return ResponseEntity.ok(entryService.getEntries(request, userId));
+    }
+
+    // 개인 항목 등록
+    @PostMapping("/new")
+    public ResponseEntity<DetailResponse> createEntry(@RequestBody @Valid EntryRequest request, HttpServletRequest httpServletRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(entryService.createEntry(request, Common.verifyUser(httpServletRequest)));
+    }
+
+    //공용 항목 content 수정
+    @PutMapping("/{entryId}/content")
+    public ResponseEntity<DetailResponse> editContent(
+            @PathVariable Long entryId,
+            @RequestBody String content,
+            HttpServletRequest request
+    ) {
+        Long userId = Common.verifyUser(request);
+        return ResponseEntity.ok(entryService.editContent(entryId, userId, content));
+    }
+
+    //개인 항목 수정
+    @PutMapping("/{entryId}")
+    public ResponseEntity<DetailResponse> updateEntry(
+            @PathVariable Long entryId,
+            @RequestBody @Valid EntryRequest request,
+            HttpServletRequest httpServletRequest){
+        return ResponseEntity.ok(entryService.updateEntry(entryId,request,Common.verifyUser(httpServletRequest)));
+    }
+
+    // 공용 항목 content 삭제
+    @DeleteMapping("/{entryId}/deleteContent")
+    public ResponseEntity<DetailResponse> deletePersonalContent(
+            @PathVariable Long entryId,
+            HttpServletRequest request
+    ){
+        return ResponseEntity.ok(entryService.deletePersonalContent(entryId,Common.verifyUser(request)));
+    }
+
+    // 개인 등록 항목 삭제
+    @DeleteMapping("/{entryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUserEntry(@PathVariable Long entryId, HttpServletRequest request){
+        entryService.deleteUserEntry(entryId,Common.verifyUser(request));
+    }
 }

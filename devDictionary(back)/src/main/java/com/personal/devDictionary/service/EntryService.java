@@ -252,38 +252,9 @@ public class EntryService {
     }
 
     //==============================등록==============================
-    // 1. 공용 Entry의 새로운 Content 등록 or 수정
+    // 개인 Entry 등록
     @Transactional
-    public DetailResponse editContent(Long entryId, Long userId, String content) {
-        User user = findUser(userId);
-
-        Entry entry = entryRepository.findById(entryId).orElseThrow(
-                () -> new ApiException(
-                        HttpStatus.NOT_FOUND,
-                        "NOT_EXIST",
-                        "해당 항목을 찾을 수 없습니다."
-                )
-        );
-
-        Personal_entry personalEntry = personalEntryRepository.findByUser_IdAndEntry_Id(userId,entryId).orElse(null);
-        String checkedContent = content == null ? "" : content;
-
-        if (personalEntry != null) {
-            personalEntry.setContent(checkedContent);
-            personalEntryRepository.flush();
-
-            return PersonalEntryDetailResponse.from(entry, personalEntry);
-        }
-
-        Personal_entry newPersonalEntry = new Personal_entry(user,entry,checkedContent);
-        personalEntryRepository.save(newPersonalEntry);
-
-        return PersonalEntryDetailResponse.from(entry, newPersonalEntry);
-    }
-
-    // 2. 개인 Entry 등록
-    @Transactional
-    public EntryDetailResponse createEntry(EntryRequest request, Long userId){
+    public DetailResponse createEntry(EntryRequest request, Long userId){
         User user = findUser(userId);
         Category category = findCategory(request.categoryId());
         SubCategory subCategory = findSubCategory(request.subCategoryId());
@@ -317,8 +288,38 @@ public class EntryService {
     }
 
     //==============================수정==============================
+    // 1. 공용 Entry의 새로운 Content 수정
     @Transactional
-    public EntryDetailResponse updateEntry(Long entryId,EntryRequest request, Long userId){
+    public DetailResponse editContent(Long entryId, Long userId, String content) {
+        User user = findUser(userId);
+
+        Entry entry = entryRepository.findById(entryId).orElseThrow(
+                () -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "NOT_EXIST",
+                        "해당 항목을 찾을 수 없습니다."
+                )
+        );
+
+        Personal_entry personalEntry = personalEntryRepository.findByUser_IdAndEntry_Id(userId,entryId).orElse(null);
+        String checkedContent = content == null ? "" : content;
+
+        if (personalEntry != null) {
+            personalEntry.setContent(checkedContent);
+            personalEntryRepository.flush();
+
+            return PersonalEntryDetailResponse.from(entry, personalEntry);
+        }
+
+        Personal_entry newPersonalEntry = new Personal_entry(user,entry,checkedContent);
+        personalEntryRepository.save(newPersonalEntry);
+
+        return PersonalEntryDetailResponse.from(entry, newPersonalEntry);
+    }
+
+    // 2. 개인 항목 수정
+    @Transactional
+    public DetailResponse updateEntry(Long entryId,EntryRequest request, Long userId){
         User user = findUser(userId);
         User_entry entry = findUserEntry(entryId);
 
@@ -345,6 +346,7 @@ public class EntryService {
     }
     //==============================삭제==============================
     //1. 공용 항목의 개인 content 삭제시 공용 content로 반환
+    @Transactional
     public DetailResponse deletePersonalContent(Long personalEntryId, Long userId){
         User user = findUser(userId);
         Personal_entry personalEntry = personalEntryRepository.findById(personalEntryId).orElseThrow(
@@ -370,15 +372,9 @@ public class EntryService {
     }
 
     //2. 개인이 등록한 항목 삭제
-    public void deleteUserEntry(Long entryId, EntrySourceType sourceType,Long userId){
+    @Transactional
+    public void deleteUserEntry(Long entryId, Long userId){
         User user = findUser(userId);
-        if(sourceType == EntrySourceType.DEFAULT){
-            throw new ApiException(
-                    HttpStatus.BAD_REQUEST,
-                    "BAD_REQUEST",
-                    "해당 항목은 삭제할수 없습니다."
-            );
-        }
 
         User_entry userEntry = findUserEntry(entryId);
 
