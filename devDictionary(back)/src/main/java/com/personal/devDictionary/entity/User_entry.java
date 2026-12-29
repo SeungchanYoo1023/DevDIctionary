@@ -79,4 +79,14 @@ public class User_entry {
     public String getContent() {return content;}
     public LocalDateTime getCreatedAt() {return createdAt;}
     public LocalDateTime getUpdatedAt() {return updatedAt;}
+
+    public void edit(SubCategory subCategory, String title, String type, String description, String parameter, String return_value, String content){
+        this.subCategory = subCategory;
+        this.title = title;
+        this.type = type;
+        this.description = description;
+        this.parameter = parameter;
+        this.return_value = return_value;
+        this.content = content;
+    }
 }

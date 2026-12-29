@@ -15,7 +15,7 @@ public record EntryDetailResponse(
         Long subCategoryId,
         String subCategoryName,
         EntrySourceType sourceType
-) {
+) implements DetailResponse{
     //공용
     public static EntryDetailResponse from(Entry entry){
         return new EntryDetailResponse(
@@ -31,22 +31,6 @@ public record EntryDetailResponse(
                 EntrySourceType.DEFAULT
         );
     }
-
-    public static EntryDetailResponse from(Entry entry, String content){
-        return new EntryDetailResponse(
-                entry.getId(),
-                entry.getTitle(),
-                entry.getType(),
-                entry.getDescription(),
-                entry.getParameter(),
-                entry.getReturn_value(),
-                content,
-                entry.getSubCategory().getId(),
-                entry.getSubCategory().getName(),
-                EntrySourceType.DEFAULT
-        );
-    }
-
 
     //개인
     public static EntryDetailResponse from(User_entry entry){
