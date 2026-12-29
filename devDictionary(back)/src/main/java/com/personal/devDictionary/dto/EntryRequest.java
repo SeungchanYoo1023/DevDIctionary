@@ -1,12 +1,13 @@
 package com.personal.devDictionary.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record EntryRequest(
-        @NotBlank(message = "카테고리를 선택해주세요")
+        @NotNull(message = "카테고리를 선택해주세요")
         Long categoryId,
-        @NotBlank(message = "세부 카테고리를 선택해주세요")
+        @NotNull(message = "세부 카테고리를 선택해주세요")
         Long subCategoryId,
         @NotBlank(message = "항목 이름을 넣어주세요")
         @Size(max = 200)

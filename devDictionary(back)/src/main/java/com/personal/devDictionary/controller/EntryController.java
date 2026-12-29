@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,7 +38,7 @@ public class EntryController {
 
     //검색 리스트 조회
     @GetMapping
-    public ResponseEntity<EntryPageResponse> getEntries(@RequestBody EntrySearchRequest request, HttpServletRequest httpServletRequest) {
+    public ResponseEntity<EntryPageResponse> getEntries(@ModelAttribute EntrySearchRequest request, HttpServletRequest httpServletRequest) {
         Long userId = Common.verifyUser(httpServletRequest);
 
         return ResponseEntity.ok(entryService.getEntries(request, userId));
@@ -50,10 +51,10 @@ public class EntryController {
     }
 
     //공용 항목 content 수정
-    @PutMapping("/{entryId}/content")
+    @PutMapping(value = "/{entryId}/content", consumes = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<DetailResponse> editContent(
             @PathVariable Long entryId,
-            @RequestBody String content,
+            @RequestBody(required = false) String content,
             HttpServletRequest request
     ) {
         Long userId = Common.verifyUser(request);

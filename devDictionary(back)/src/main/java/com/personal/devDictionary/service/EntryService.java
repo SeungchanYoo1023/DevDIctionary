@@ -102,6 +102,10 @@ public class EntryService {
         List<EntryListResponse> entryListResponses = new ArrayList<>();
 
         String keyword = request.keyword();
+        if (keyword != null && keyword.isBlank()) {
+            keyword = null;
+        }
+        
         Integer page = request.page();
         String sort = request.sort();
         int size = 48;
@@ -132,10 +136,33 @@ public class EntryService {
                         )
                 );
 
+        if (category != null && subCategory != null) {
+            checkRightCategoryOfSubcategory(category, subCategory);
+        }
+
         boolean loginCheck = userId != null;
 
+        if(loginCheck && category != null){
+            checkCategoryOwner(category,userId);
+        }
+
+        if (subCategory != null) {
+            checkCategoryOwner(subCategory.getCategory(), userId);
+
+            User owner = subCategory.getUser();
+
+            if (owner != null &&
+                    !Objects.equals(owner.getId(), userId)) {
+                throw new ApiException(
+                        HttpStatus.FORBIDDEN,
+                        "NO_PERMISSION",
+                        "해당 세부 카테고리에 접근할 수 없습니다."
+                );
+            }
+        }
+
         //카테 o 세부카테 o 키워드 o
-        if (subCategory != null && request.keyword() != null) {
+        if (subCategory != null && keyword != null) {
             if (loginCheck) {
                 List<User_entry> userEntries =
                         userEntryRepository.searchBySubCategoryAndKeywordOrderByIdDesc(subCategory.getId(), keyword, userId);
@@ -260,6 +287,7 @@ public class EntryService {
         SubCategory subCategory = findSubCategory(request.subCategoryId());
 
         checkRightCategoryOfSubcategory(category,subCategory);
+        checkCategoryOwner(category,userId);
 
         //해당 세부카테고리를 등록한 유저가 아닐 시에 예외처리
         User owner = subCategory.getUser();
@@ -329,6 +357,19 @@ public class EntryService {
         SubCategory subCategory = findSubCategory(request.subCategoryId());
 
         checkRightCategoryOfSubcategory(category,subCategory);
+        checkCategoryOwner(category, userId);
+
+        User subCategoryOwner = subCategory.getUser();
+
+        if (subCategoryOwner != null &&
+                !Objects.equals(subCategoryOwner.getId(), userId)) {
+
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "NO_PERMISSION",
+                    "해당 세부 카테고리를 사용할 수 없습니다."
+            );
+        }
 
         entry.edit(
                 subCategory,
@@ -347,15 +388,15 @@ public class EntryService {
     //==============================삭제==============================
     //1. 공용 항목의 개인 content 삭제시 공용 content로 반환
     @Transactional
-    public DetailResponse deletePersonalContent(Long personalEntryId, Long userId){
+    public DetailResponse deletePersonalContent(Long entryId, Long userId){
         User user = findUser(userId);
-        Personal_entry personalEntry = personalEntryRepository.findById(personalEntryId).orElseThrow(
-                ()-> new ApiException(
-                        HttpStatus.NOT_FOUND,
-                        "CANNOT_FIND_PERSONAL_ENTRY",
-                        "항목을 찾을수 없습니다"
-                )
-        );
+        Personal_entry personalEntry = personalEntryRepository
+                        .findByUser_IdAndEntry_Id(userId, entryId)
+                        .orElseThrow(() -> new ApiException(
+                                HttpStatus.NOT_FOUND,
+                                "NOT_EXIST",
+                                "개인 수정 내용을 찾을 수 없습니다."
+                        ));
 
         if(!Objects.equals(personalEntry.getUser(),user)){
             throw new ApiException(
@@ -461,6 +502,20 @@ public class EntryService {
                     HttpStatus.BAD_REQUEST,
                     "INVALID_CATEGORY",
                     "카테고리와 세부 카테고리가 일치하지 않습니다."
+            );
+        }
+    }
+
+    // 카테고리 소유자 확인
+    private void checkCategoryOwner(Category category, Long userId) {
+        User owner = category.getUser();
+
+        if (owner != null &&
+                !Objects.equals(owner.getId(), userId)) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "NO_PERMISSION",
+                    "해당 카테고리에 접근할 수 없습니다."
             );
         }
     }

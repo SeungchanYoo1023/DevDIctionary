@@ -7,4 +7,13 @@ public record EntrySearchRequest(
         Integer page,
         String sort
 ) {
+    public EntrySearchRequest {
+        if (page == null) {
+            page = 0;
+        }
+
+        if (sort == null || sort.isBlank()) {
+            sort = "current";
+        }
+    }
 }

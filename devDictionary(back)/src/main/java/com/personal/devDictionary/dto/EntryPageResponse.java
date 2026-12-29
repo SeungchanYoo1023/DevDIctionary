@@ -4,6 +4,6 @@ import java.util.List;
 
 public record EntryPageResponse(
         List<EntryListResponse> content,
-        boolean hasNest
+        boolean hasNext
 ) {
 }
