@@ -21,7 +21,7 @@ public class CategoryController {
 
     @GetMapping
     public List<CategoryResponse> getCategories(HttpServletRequest request){
-        Long userId = Common.verifyUser(request);
+        Long userId = Common.getLoginUserId(request);
 
         return categoryService.getCategories(userId);
     }
@@ -29,7 +29,7 @@ public class CategoryController {
     @PostMapping("/new")
     @ResponseStatus(HttpStatus.CREATED)
     public void addCategory(@RequestBody @Valid CategoryRequest request, HttpServletRequest httpServletRequest){
-        Long userId = Common.verifyUser(httpServletRequest);
+        Long userId = Common.getLoginUserId(httpServletRequest);
         if(userId == null){
             throw new ApiException(
                     HttpStatus.UNAUTHORIZED,
@@ -47,7 +47,7 @@ public class CategoryController {
     public void changeCategory(@Valid @RequestBody CategoryRequest request,
                                @PathVariable Long categoryId,
                                HttpServletRequest httpServletRequest){
-        Long userId = Common.verifyUser(httpServletRequest);
+        Long userId = Common.getLoginUserId(httpServletRequest);
 
         categoryService.changeCategoryName(categoryId, request.name(), userId);
     }
@@ -57,7 +57,7 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(@PathVariable Long categoryId,
                                HttpServletRequest httpServletRequest){
-        Long userId = Common.verifyUser(httpServletRequest);
+        Long userId = Common.getLoginUserId(httpServletRequest);
 
         categoryService.deleteCategory(categoryId, userId);
     }

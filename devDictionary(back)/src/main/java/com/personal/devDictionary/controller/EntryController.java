@@ -30,7 +30,7 @@ public class EntryController {
             @RequestParam EntrySourceType sourceType,
             HttpServletRequest request
     ) {
-        Long userId = Common.verifyUser(request);
+        Long userId = Common.getLoginUserId(request);
 
         DetailResponse response = entryService.searchEntry(entryId, sourceType, userId);
         return ResponseEntity.ok(response);
@@ -39,7 +39,7 @@ public class EntryController {
     //검색 리스트 조회
     @GetMapping
     public ResponseEntity<EntryPageResponse> getEntries(@ModelAttribute EntrySearchRequest request, HttpServletRequest httpServletRequest) {
-        Long userId = Common.verifyUser(httpServletRequest);
+        Long userId = Common.getLoginUserId(httpServletRequest);
 
         return ResponseEntity.ok(entryService.getEntries(request, userId));
     }
@@ -47,7 +47,7 @@ public class EntryController {
     // 개인 항목 등록
     @PostMapping("/new")
     public ResponseEntity<DetailResponse> createEntry(@RequestBody @Valid EntryRequest request, HttpServletRequest httpServletRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(entryService.createEntry(request, Common.verifyUser(httpServletRequest)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(entryService.createEntry(request, Common.getLoginUserId(httpServletRequest)));
     }
 
     //공용 항목 content 수정
@@ -57,7 +57,7 @@ public class EntryController {
             @RequestBody(required = false) String content,
             HttpServletRequest request
     ) {
-        Long userId = Common.verifyUser(request);
+        Long userId = Common.getLoginUserId(request);
         return ResponseEntity.ok(entryService.editContent(entryId, userId, content));
     }
 
@@ -67,7 +67,7 @@ public class EntryController {
             @PathVariable Long entryId,
             @RequestBody @Valid EntryRequest request,
             HttpServletRequest httpServletRequest){
-        return ResponseEntity.ok(entryService.updateEntry(entryId,request,Common.verifyUser(httpServletRequest)));
+        return ResponseEntity.ok(entryService.updateEntry(entryId,request,Common.getLoginUserId(httpServletRequest)));
     }
 
     // 공용 항목 content 삭제
@@ -76,13 +76,13 @@ public class EntryController {
             @PathVariable Long entryId,
             HttpServletRequest request
     ){
-        return ResponseEntity.ok(entryService.deletePersonalContent(entryId,Common.verifyUser(request)));
+        return ResponseEntity.ok(entryService.deletePersonalContent(entryId,Common.getLoginUserId(request)));
     }
 
     // 개인 등록 항목 삭제
     @DeleteMapping("/{entryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUserEntry(@PathVariable Long entryId, HttpServletRequest request){
-        entryService.deleteUserEntry(entryId,Common.verifyUser(request));
+        entryService.deleteUserEntry(entryId,Common.getLoginUserId(request));
     }
 }

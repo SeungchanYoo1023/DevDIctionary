@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 public class Common {
-    public static Long verifyUser(HttpServletRequest request){
+    public static Long getLoginUserId(HttpServletRequest request){
         HttpSession session = request.getSession(false);
 
         if (session == null) {

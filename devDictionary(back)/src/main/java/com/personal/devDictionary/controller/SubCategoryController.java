@@ -24,7 +24,7 @@ public class SubCategoryController {
             @PathVariable Long categoryId, HttpServletRequest request
     ){
 
-        return ResponseEntity.ok(subCategoryService.getSubCategories(categoryId, Common.verifyUser(request)));
+        return ResponseEntity.ok(subCategoryService.getSubCategories(categoryId, Common.getLoginUserId(request)));
     }
 
     @PostMapping("/{categoryId}/new")
@@ -33,7 +33,7 @@ public class SubCategoryController {
                                @Valid @RequestBody SubCategoryRequest subCategoryRequest,
                                HttpServletRequest request
     ){
-        subCategoryService.addSubCategory(categoryId,subCategoryRequest.name(),Common.verifyUser(request));
+        subCategoryService.addSubCategory(categoryId,subCategoryRequest.name(),Common.getLoginUserId(request));
     }
 
     @PutMapping("/{subcategoryId}")
@@ -42,12 +42,12 @@ public class SubCategoryController {
                                   @Valid @RequestBody SubCategoryRequest subCategoryRequest,
                                   HttpServletRequest request
     ){
-        subCategoryService.updateSubCategory(subcategoryId,subCategoryRequest.name(),Common.verifyUser(request));
+        subCategoryService.updateSubCategory(subcategoryId,subCategoryRequest.name(),Common.getLoginUserId(request));
     }
 
     @DeleteMapping("/{subcategoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSubCategory(@PathVariable Long subcategoryId, HttpServletRequest request){
-        subCategoryService.deleteSubCategory(subcategoryId,Common.verifyUser(request));
+        subCategoryService.deleteSubCategory(subcategoryId,Common.getLoginUserId(request));
     }
 }
