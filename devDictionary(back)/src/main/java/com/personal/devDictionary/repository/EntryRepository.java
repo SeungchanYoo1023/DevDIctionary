@@ -44,4 +44,6 @@ public interface EntryRepository extends JpaRepository<Entry, Long> {
     List<Entry> searchBySubCategoryAndKeyword(
             @Param("subCategoryId") Long subCategoryId,
             @Param("keyword") String keyword);
+
+
 }

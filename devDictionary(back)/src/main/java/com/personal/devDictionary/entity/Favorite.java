@@ -24,7 +24,7 @@ public class Favorite {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_entry_id")
-    private User_entry user_entry;
+    private User_entry userEntry;
 
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -37,9 +37,9 @@ public class Favorite {
         this.entry = entry;
     }
 
-    public Favorite(User user, User_entry user_entry) {
+    public Favorite(User user, User_entry userEntry) {
         this.user = user;
-        this.user_entry = user_entry;
+        this.userEntry = userEntry;
     }
 
     @PrePersist
@@ -54,12 +54,32 @@ public class Favorite {
     }
 
     private void checkValidation() {
-        if ((user_entry == null) == (entry == null)) {
+        if ((userEntry == null) == (entry == null)) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "CONFLICT",
                     "기본 단어와 개인 단어 중 하나만 선택해야 합니다."
             );
         }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Entry getEntry() {
+        return entry;
+    }
+
+    public User_entry getUserEntry() {
+        return userEntry;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 }
