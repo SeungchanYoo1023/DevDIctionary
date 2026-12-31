@@ -4,6 +4,7 @@ import com.personal.devDictionary.common.Common;
 import com.personal.devDictionary.common.EntrySourceType;
 import com.personal.devDictionary.dto.DetailResponse;
 import com.personal.devDictionary.dto.EntryPageResponse;
+import com.personal.devDictionary.dto.EntryCountsResponse;
 import com.personal.devDictionary.dto.EntryRequest;
 import com.personal.devDictionary.dto.EntrySearchRequest;
 import com.personal.devDictionary.service.EntryService;
@@ -37,6 +38,12 @@ public class EntryController {
     }
 
     //검색 리스트 조회
+    // 배너의 개인 통계는 현재 세션의 사용자만 조회합니다.
+    @GetMapping("/counts")
+    public ResponseEntity<EntryCountsResponse> getCounts(HttpServletRequest request) {
+        return ResponseEntity.ok(entryService.getCounts(Common.getLoginUserId(request)));
+    }
+
     @GetMapping
     public ResponseEntity<EntryPageResponse> getEntries(@ModelAttribute EntrySearchRequest request, HttpServletRequest httpServletRequest) {
         Long userId = Common.getLoginUserId(httpServletRequest);

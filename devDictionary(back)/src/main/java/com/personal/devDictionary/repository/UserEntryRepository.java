@@ -12,6 +12,10 @@ import java.util.List;
 
 @Repository
 public interface UserEntryRepository extends JpaRepository<User_entry, Long> {
+    long countByUser_Id(Long userId);
+
+    boolean existsBySubCategory_Id(Long subCategoryId);
+
     List<User_entry> findBySubCategory_Category_IdAndUser_IdOrderByIdDesc(Long subCategoryCategoryId, Long userId);
 
     @Query("""

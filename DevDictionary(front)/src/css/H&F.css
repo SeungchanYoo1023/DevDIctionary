@@ -13,15 +13,15 @@
     flex-direction: column;
 
     width: 258px;
-    padding: 28px 16px 18px;
+    padding: 28px 0 18px;
 
-    background: #ffffff;
+    background: #eff1ec;
     border-right: 1px solid #e7ece7;
 }
 
 /* 로고 */
 .logo_box{
-    padding: 4px 12px 36px;
+    padding: 4px 28px 36px;
 }
 
 .logo_box > a{
@@ -57,9 +57,15 @@
 
 /* 탐색 메뉴 */
 .sidebar_nav {
+    width: 100%;
+    min-height: 0;
+    padding: 0 16px;
     overflow-y: auto;
     flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
 }
+.sidebar_nav:hover { scrollbar-color: #afc6ba transparent; }
 
 .sidebar_group_title {
     margin: 0 12px 10px;
@@ -107,7 +113,7 @@
 
 .sidebar_button.selected {
     color: #396e5f;
-    background: #eaf3eb;
+    background: #dceae0;
 }
 
 .sidebar_icon {
@@ -160,13 +166,13 @@
     .sidebar {
         position: static;
         width: 100%;
-        padding: 13px 16px;
+        padding: 13px 0;
         border-right: 0;
         border-bottom: 1px solid #e7ece7;
     }
 
     .logo_box {
-        padding: 0 0 12px;
+        padding: 0 16px 12px;
     }
 
     .sidebar_nav {
@@ -191,4 +197,64 @@
         font-size: 12px;
         white-space: nowrap;
     }
+}
+
+.sidebar_stack_heading, .sidebar_category {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.sidebar_stack_heading {
+    justify-content: space-between;
+    padding: 0 10px;
+    margin: 22px 0 8px;
+}
+.sidebar_stack_heading .sidebar_group_title { margin: 0; }
+.sidebar_category > a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sidebar_icon_button {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    flex: none;
+}
+.sidebar_icon_button:hover, .sidebar_icon_button[aria-expanded="true"] { background: #eaf3eb; }
+.stack_toggle[aria-expanded="true"]::before {
+    content: "";
+    width: 0.65em;
+    height: 1px;
+    border-radius: 1px;
+    background: currentColor;
+}
+.category_options_button { border-color: transparent; font-weight: 700; }
+/* 버튼 자리는 유지해 마우스를 옮겨도 카테고리 이름이 흔들리지 않게 합니다. */
+@media (hover: hover) and (pointer: fine) {
+    .sidebar_category:not(:hover):not(:focus-within) .category_options_button {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.sidebar_category_form { margin: 0 0 8px; padding: 0 10px; font-size: 13px; }
+.sidebar_category_form input {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    font-size: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+.sidebar_category_form input:focus { outline: 2px solid #d8e9df; border-color: var(--color-primary); }
+.sidebar_category_form .form_error { margin: 6px 0 0; font-size: .8rem; }
+@media (max-width: 900px) {
+    .sidebar_stack_heading { width: max-content; gap: 10px; margin: 4px 0; }
+    .sidebar_stack_heading .sidebar_group_title { display: block; }
 }

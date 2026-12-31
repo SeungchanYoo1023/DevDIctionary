@@ -29,11 +29,11 @@ public class SubCategoryController {
 
     @PostMapping("/{categoryId}/new")
     @ResponseStatus(HttpStatus.CREATED)
-    public void addSubCategory(@PathVariable Long categoryId,
+    public SubCategoryResponse addSubCategory(@PathVariable Long categoryId,
                                @Valid @RequestBody SubCategoryRequest subCategoryRequest,
                                HttpServletRequest request
     ){
-        subCategoryService.addSubCategory(categoryId,subCategoryRequest.name(),Common.getLoginUserId(request));
+        return subCategoryService.addSubCategory(categoryId,subCategoryRequest.name(),Common.getLoginUserId(request));
     }
 
     @PutMapping("/{subcategoryId}")
@@ -48,6 +48,7 @@ public class SubCategoryController {
     @DeleteMapping("/{subcategoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSubCategory(@PathVariable Long subcategoryId, HttpServletRequest request){
-        subCategoryService.deleteSubCategory(subcategoryId,Common.getLoginUserId(request));
+        Long userId = Common.requireLoginUserId(request);
+        subCategoryService.deleteSubCategory(subcategoryId, userId);
     }
 }

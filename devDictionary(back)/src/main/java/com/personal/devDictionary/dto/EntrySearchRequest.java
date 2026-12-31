@@ -5,7 +5,9 @@ public record EntrySearchRequest(
         Long subCategoryId,
         String keyword,
         Integer page,
-        String sort
+        String sort,
+        // 내 사전에서만 true로 전달합니다. 생략하면 공용과 개인 항목을 함께 조회합니다.
+        Boolean personalOnly
 ) {
     public EntrySearchRequest {
         if (page == null) {
@@ -13,7 +15,7 @@ public record EntrySearchRequest(
         }
 
         if (sort == null || sort.isBlank()) {
-            sort = "current";
+            sort = "latest";
         }
     }
 }

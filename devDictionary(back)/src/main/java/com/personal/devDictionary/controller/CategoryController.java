@@ -57,8 +57,8 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(@PathVariable Long categoryId,
                                HttpServletRequest httpServletRequest){
-        Long userId = Common.getLoginUserId(httpServletRequest);
-
+        // 세션이 없으면 401, 로그인했지만 소유자가 다르면 서비스에서 403을 반환합니다.
+        Long userId = Common.requireLoginUserId(httpServletRequest);
         categoryService.deleteCategory(categoryId, userId);
     }
 }

@@ -20,11 +20,12 @@ public class FavoriteController {
     public ResponseEntity<EntryPageResponse> getFavorite(
             @RequestParam(defaultValue = "latest") String sort,
             @RequestParam(required = false) Long subCategoryId,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             HttpServletRequest request
     ) {
         return ResponseEntity.ok(
-                favoriteService.getFavorites(subCategoryId, Common.getLoginUserId(request), page, sort));
+                favoriteService.getFavorites(subCategoryId, Common.getLoginUserId(request), page, sort, keyword));
     }
 
     @PostMapping("/{entryId}")

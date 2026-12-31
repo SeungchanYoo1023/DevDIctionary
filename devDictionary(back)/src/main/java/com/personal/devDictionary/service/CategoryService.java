@@ -3,9 +3,12 @@ package com.personal.devDictionary.service;
 import com.personal.devDictionary.dto.CategoryResponse;
 import com.personal.devDictionary.entity.Category;
 import com.personal.devDictionary.entity.User;
+import com.personal.devDictionary.entity.User_entry;
 import com.personal.devDictionary.exception.ApiException;
 import com.personal.devDictionary.repository.CategoryRepository;
 import com.personal.devDictionary.repository.UserRepository;
+import com.personal.devDictionary.repository.SubCategoryRepository;
+import com.personal.devDictionary.repository.UserEntryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,9 @@ import java.util.List;
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final SubCategoryRepository subCategoryRepository;
+    private final UserEntryRepository userEntryRepository;
+    private final EntryService entryService;
 
     // 사용자 정보를 확인하여 등록된 카테고리를 반환
     @Transactional(readOnly = true)
@@ -86,6 +92,14 @@ public class CategoryService {
     public void deleteCategory(Long categoryId, Long userId){
         Category category = checkCategoryOwner(categoryId,userId);
 
+        // 소유자의 개인 항목을 삭제하면서 즐겨찾기도 기존 항목 삭제 로직으로 정리한다.
+        for (User_entry entry : userEntryRepository.findBySubCategory_Category_IdAndUser_IdOrderByIdDesc(categoryId, userId)) {
+            entryService.deleteUserEntry(entry.getId(), userId);
+        }
+
+        // 외래 키 순서에 맞게 세부 카테고리를 먼저 제거한다.
+        // 다른 소유자의 항목이나 공용 항목이 참조하는 비정상 데이터는 제약 조건이 보호한다.
+        subCategoryRepository.deleteAll(subCategoryRepository.findAllByCategory_Id(categoryId));
         categoryRepository.delete(category);
     }
 

@@ -4,10 +4,13 @@ import com.personal.devDictionary.dto.SubCategoryResponse;
 import com.personal.devDictionary.entity.Category;
 import com.personal.devDictionary.entity.SubCategory;
 import com.personal.devDictionary.entity.User;
+import com.personal.devDictionary.entity.User_entry;
 import com.personal.devDictionary.exception.ApiException;
 import com.personal.devDictionary.repository.CategoryRepository;
 import com.personal.devDictionary.repository.SubCategoryRepository;
 import com.personal.devDictionary.repository.UserRepository;
+import com.personal.devDictionary.repository.UserEntryRepository;
+import com.personal.devDictionary.repository.FavoriteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,8 @@ public class SubCategoryService {
     private final SubCategoryRepository subCategoryRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final UserEntryRepository userEntryRepository;
+    private final FavoriteRepository favoriteRepository;
 
     //조회
     @Transactional(readOnly = true)
@@ -63,7 +68,7 @@ public class SubCategoryService {
 
     //등록
     @Transactional
-    public void addSubCategory(Long categoryId, String name, Long userId){
+    public SubCategoryResponse addSubCategory(Long categoryId, String name, Long userId){
         Category category = checkCategory(categoryId);
         User user = checkUser(userId);
 
@@ -81,7 +86,9 @@ public class SubCategoryService {
 
         SubCategory subCategory = new SubCategory(category,checkedName,user);
 
-        subCategoryRepository.save(subCategory);
+        // 저장하면서 만들어진 ID를 React가 바로 선택할 수 있도록 반환합니다.
+        SubCategory saved = subCategoryRepository.save(subCategory);
+        return SubCategoryResponse.from(saved);
     }
 
 
@@ -104,12 +111,22 @@ public class SubCategoryService {
     //삭제
     @Transactional
     public void deleteSubCategory(Long subCategoryId, Long userId){
-        SubCategory subCategory = findSubCategory(subCategoryId);
-
         User user = checkUser(userId);
+        SubCategory subCategory = subCategoryRepository.findByIdForUpdate(subCategoryId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_EXIST", "세부 카테고리를 찾을 수 없습니다."));
 
         checkUserPermission(subCategory,user);
 
+        // 소유권 확인 후 즐겨찾기 → 개인 항목 → 세부 카테고리 순으로 함께 삭제한다.
+        List<User_entry> entries = userEntryRepository.findBySubCategoryAndUser_IdOrderByIdDesc(subCategory, userId);
+        if (!entries.isEmpty()) {
+            List<Long> entryIds = new ArrayList<>();
+            for (User_entry entry : entries) {
+                entryIds.add(entry.getId());
+            }
+            favoriteRepository.deleteByUserEntry_IdIn(entryIds);
+            userEntryRepository.deleteAll(entries);
+        }
         subCategoryRepository.delete(subCategory);
     }
 

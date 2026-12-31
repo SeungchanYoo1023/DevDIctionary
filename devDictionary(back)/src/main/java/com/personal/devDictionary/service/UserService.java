@@ -76,6 +76,28 @@ public class UserService {
         return user;
     }
 
+    // Google의 고유 식별자로 계정을 찾는다. 기존 이메일 계정은 자동 연결하지 않는다.
+    @Transactional
+    public User loginWithGoogle(String subject, String email, String name) {
+        User existingUser = userRepository.findByGoogleSub(subject).orElse(null);
+        if (existingUser != null) {
+            return existingUser;
+        }
+
+        // 첫 Google 로그인인 경우 이미 이메일로 가입한 계정이 있는지 검사합니다.
+        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(normalized)) {
+            throw new ApiException(HttpStatus.CONFLICT, "GOOGLE_EMAIL_IN_USE", "이미 등록된 이메일입니다.");
+        }
+
+        // users.name은 최대 100자입니다. 이모지처럼 두 칸을 쓰는 문자도 한 글자로 셉니다.
+        if (name.codePointCount(0, name.length()) > 100) {
+            name = name.substring(0, name.offsetByCodePoints(0, 100));
+        }
+        User newUser = new User(name, normalized, null, subject);
+        return userRepository.save(newUser);
+    }
+
     //회원 조회
     @Transactional(readOnly = true)
     public User require(Long id){

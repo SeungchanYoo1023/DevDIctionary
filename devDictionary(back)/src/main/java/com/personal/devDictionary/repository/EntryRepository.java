@@ -12,6 +12,8 @@ import java.util.List;
 
 @Repository
 public interface EntryRepository extends JpaRepository<Entry, Long> {
+    boolean existsBySubCategory_Id(Long subCategoryId);
+
     List<Entry> findBySubCategory_Category_Id(Long categoryId);
 
     @Query("""

@@ -4,6 +4,7 @@ import java.util.List;
 
 public record EntryPageResponse(
         List<EntryListResponse> content,
-        boolean hasNext
+        boolean hasNext,
+        long totalElements
 ) {
 }

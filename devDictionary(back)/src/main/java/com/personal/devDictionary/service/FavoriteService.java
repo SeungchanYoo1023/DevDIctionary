@@ -35,7 +35,7 @@ public class FavoriteService {
     private final UserRepository userRepository;
     // 조회
     @Transactional(readOnly = true)
-    public EntryPageResponse getFavorites(Long subCategoryId, Long userId, int page, String sort){
+    public EntryPageResponse getFavorites(Long subCategoryId, Long userId, int page, String sort, String keyword){
         if(userId == null){
             throw new ApiException(
                     HttpStatus.UNAUTHORIZED,
@@ -43,7 +43,7 @@ public class FavoriteService {
                     "로그인 후 이용 가능합니다."
             );
         }
-        int size = 48;
+
 
         if(sort == null || !Set.of("byName","latest","oldest").contains(sort)){
             throw new ApiException(
@@ -62,28 +62,24 @@ public class FavoriteService {
             ).and(Sort.by("id").ascending());
 
         } else if (sort.equals("oldest")) {
-            sorting = Sort.by("createdAt").ascending().and(Sort.by("id").descending());
+            sorting = Sort.by("createdAt").ascending().and(Sort.by("id").ascending());
         } else {
             sorting = Sort.by("createdAt").descending().and(Sort.by("id").descending());
         }
 
         PageRequest pageable = PageRequest.of(page, 48, sorting);
 
-        Page<Favorite> favorites;
-        if(subCategoryId == null){
-            favorites = favoriteRepository.findAllFavorites(userId, pageable);
-        }
-        else {
-            favorites = favoriteRepository.searchBySubCategory(subCategoryId,userId,pageable);
-        }
+        // 검색과 세부 카테고리 필터를 먼저 적용한 뒤 48개씩 조회한다.
+        String term = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        Page<Favorite> favorites = favoriteRepository.searchFavorites(userId, subCategoryId, term, pageable);
 
         List<EntryListResponse> entryList = new ArrayList<>();
 
         for(Favorite favorite: favorites){
             if(favorite.getEntry() != null){
-                entryList.add(EntryListResponse.from(favorite.getEntry()));
+                entryList.add(EntryListResponse.from(favorite.getEntry()).withFavorite(true));
             } else if (favorite.getUserEntry() != null) {
-                entryList.add(EntryListResponse.from(favorite.getUserEntry()));
+                entryList.add(EntryListResponse.from(favorite.getUserEntry()).withFavorite(true));
             } else {
                 throw new ApiException(
                         HttpStatus.CONFLICT,
@@ -93,7 +89,7 @@ public class FavoriteService {
             }
         }
 
-        return new EntryPageResponse(entryList, favorites.hasNext());
+        return new EntryPageResponse(entryList, favorites.hasNext(), favorites.getTotalElements());
     }
 
     //등록

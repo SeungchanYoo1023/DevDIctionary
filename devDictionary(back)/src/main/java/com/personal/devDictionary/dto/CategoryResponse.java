@@ -4,9 +4,12 @@ import com.personal.devDictionary.entity.Category;
 
 public record CategoryResponse(
         Long id,
-        String categoryName
+        String categoryName,
+        boolean personal
 ) {
     public static CategoryResponse from(Category category){
-        return new CategoryResponse(category.getId(), category.getName());
+        // 서비스에서 공용과 본인 카테고리만 조회하므로 소유자가 있으면 삭제 버튼을 표시합니다.
+        boolean personal = category.getUser() != null;
+        return new CategoryResponse(category.getId(), category.getName(), personal);
     }
 }

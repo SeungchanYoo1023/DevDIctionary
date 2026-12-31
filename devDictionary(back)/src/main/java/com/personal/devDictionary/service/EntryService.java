@@ -8,6 +8,7 @@ import com.personal.devDictionary.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
@@ -36,6 +37,18 @@ public class EntryService {
     private final SubCategoryRepository subCategoryRepository;
     private final PersonalEntryRepository personalEntryRepository;
     private final UserRepository userRepository;
+    private final FavoriteRepository favoriteRepository;
+
+    // 배너는 검색어나 카테고리와 관계없이 전체 항목 수를 표시합니다.
+    public EntryCountsResponse getCounts(Long userId) {
+        long defaultCount = entryRepository.count();
+        if (userId == null) {
+            return new EntryCountsResponse(defaultCount, null, null);
+        }
+        long personalCount = userEntryRepository.countByUser_Id(userId);
+        long favoriteCount = favoriteRepository.countByUser_Id(userId);
+        return new EntryCountsResponse(defaultCount, personalCount, favoriteCount);
+    }
 
     //==============================단일 조회==============================
     @Transactional(readOnly = true)
@@ -110,7 +123,7 @@ public class EntryService {
         String sort = request.sort();
         int size = 48;
 
-        if (page < 0 || !Set.of("byName", "current").contains(sort)) {
+        if (page < 0 || !Set.of("latest", "oldest", "byName").contains(sort)) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "INVALID_QUERY",
@@ -159,6 +172,12 @@ public class EntryService {
                         "해당 세부 카테고리에 접근할 수 없습니다."
                 );
             }
+        }
+
+        // 내 사전은 개인 등록 항목만 페이지에 포함한다.
+        boolean personalOnly = Boolean.TRUE.equals(request.personalOnly());
+        if (personalOnly && !loginCheck) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_REQUIRED", "로그인이 필요합니다.");
         }
 
         //카테 o 세부카테 o 키워드 o
@@ -263,9 +282,20 @@ public class EntryService {
             }
         }
 
-        if (sort.equals("byName")) {
-            entryListResponses.sort(Comparator.comparing(EntryListResponse::title));
+        if (personalOnly) {
+            entryListResponses.removeIf(entry -> entry.sourceType() == EntrySourceType.DEFAULT);
         }
+
+        // 48개씩 나누기 전에 전체 목록을 정렬합니다.
+        Comparator<EntryListResponse> order;
+        if (sort.equals("byName")) {
+            order = Comparator.comparing(EntryListResponse::title, String.CASE_INSENSITIVE_ORDER);
+        } else {
+            order = Comparator.comparing(EntryListResponse::createdAt);
+        }
+        // 날짜나 이름이 같아도 페이지를 넘길 때 순서가 바뀌지 않게 합니다.
+        order = order.thenComparing(EntryListResponse::sourceType).thenComparing(EntryListResponse::id);
+        entryListResponses.sort(sort.equals("latest") ? order.reversed() : order);
 
         int start = (int) Math.min((long) page * size, entryListResponses.size());
         int end = (int) Math.min((long) start + size, entryListResponses.size());
@@ -275,7 +305,29 @@ public class EntryService {
 
         boolean hasNext = end < entryListResponses.size();
 
-        return new EntryPageResponse(content, hasNext);
+        // 한 페이지의 즐겨찾기 상태를 일괄 조회하여 카드별 추가 요청을 피한다.
+        if (userId != null && !content.isEmpty()) {
+            List<Long> ids = new ArrayList<>();
+            for (EntryListResponse entry : content) {
+                ids.add(entry.id());
+            }
+
+            // 공용과 개인 항목은 테이블이 달라 같은 ID를 가질 수 있습니다.
+            Set<Long> defaults = favoriteRepository.findDefaultFavoriteIds(userId, ids);
+            Set<Long> personal = favoriteRepository.findPersonalFavoriteIds(userId, ids);
+            for (int i = 0; i < content.size(); i++) {
+                EntryListResponse entry = content.get(i);
+                boolean favorite;
+                if (entry.sourceType() == EntrySourceType.DEFAULT) {
+                    favorite = defaults.contains(entry.id());
+                } else {
+                    favorite = personal.contains(entry.id());
+                }
+                content.set(i, entry.withFavorite(favorite));
+            }
+        }
+        // 48개로 자르기 전의 전체 검색 결과 수를 함께 보냅니다.
+        return new EntryPageResponse(content, hasNext, entryListResponses.size());
     }
 
     //==============================등록==============================
@@ -413,7 +465,7 @@ public class EntryService {
     }
 
     //2. 개인이 등록한 항목 삭제
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteUserEntry(Long entryId, Long userId){
         User user = findUser(userId);
 
@@ -421,7 +473,25 @@ public class EntryService {
 
         checkRightUser(userEntry,user);
 
+        SubCategory subCategory = userEntry.getSubCategory();
+        boolean personalSubCategory = subCategory != null && subCategory.getUser() != null
+                && Objects.equals(subCategory.getUser().getId(), userId);
+        if (personalSubCategory) {
+            // 같은 세부 카테고리에서 항목을 동시에 삭제해도 마지막 삭제에서 비어 있는지 확인한다.
+            subCategoryRepository.findByIdForUpdate(subCategory.getId());
+        }
+
+        // 즐겨찾기와 개인 항목을 먼저 삭제한 뒤 실제로 남아 있는 공용·개인 항목을 확인한다.
+        favoriteRepository.deleteByUserEntry_Id(entryId);
         userEntryRepository.delete(userEntry);
+        if (personalSubCategory) {
+            userEntryRepository.flush();
+            Long subCategoryId = subCategory.getId();
+            if (!userEntryRepository.existsBySubCategory_Id(subCategoryId)
+                    && !entryRepository.existsBySubCategory_Id(subCategoryId)) {
+                subCategoryRepository.delete(subCategory);
+            }
+        }
     }
 
     //==============================공용==============================
