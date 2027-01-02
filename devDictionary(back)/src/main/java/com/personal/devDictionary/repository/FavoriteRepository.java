@@ -16,6 +16,16 @@ import java.util.Set;
 public interface FavoriteRepository extends JpaRepository<Favorite,Long> {
     long countByUser_Id(Long userId);
 
+    // 48개씩 나누기 전의 전체 즐겨찾기에서 공용·개인 항목의 세부 카테고리 번호를 한 번씩만 조회합니다.
+    @Query("""
+        SELECT DISTINCT COALESCE(e.subCategory.id, ue.subCategory.id)
+        FROM Favorite f
+        LEFT JOIN f.entry e
+        LEFT JOIN f.userEntry ue
+        WHERE f.user.id = :userId
+        """)
+    List<Long> findFavoriteSubcategoryIds(@Param("userId") Long userId);
+
     // 개인 항목 한 개를 삭제할 때와 세부 카테고리 전체를 삭제할 때 각각 사용합니다.
     void deleteByUserEntry_Id(Long entryId);
     void deleteByUserEntry_IdIn(List<Long> entryIds);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { BrowserRouter, matchPath, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import Header from './layout/Header';
 import Main from './layout/Main';
 import AuthPage from './components/AuthPage';
@@ -83,7 +83,7 @@ function Dictionary() {
     }
 
     const category = catalog.categories.find(item => pathname === '/library/' + item.id);
-    const scope = pathname === '/favorites' ? 'favorites' : pathname === '/mine' ? 'mine' : 'library';
+    const scope = matchPath('/favorites', pathname) ? 'favorites' : matchPath('/mine', pathname) ? 'mine' : 'library';
     const title = scope === 'favorites' ? '즐겨찾기' : scope === 'mine' ? '내 사전'
         : category?.categoryName ?? '전체 라이브러리';
     const authPage = pathname === '/login' || pathname === '/signup';
@@ -98,6 +98,9 @@ function Dictionary() {
             (!pathname.startsWith('/library/') || Boolean(category))}
         onSave={saved} onCatalogChange={refreshCatalog} />;
 
+    // 새로고침 시 기존 로그인 세션을 확인한 뒤 개인 페이지 접근을 결정합니다.
+    const privateLibrary = session.loading ? null : user ? library : <Navigate to="/login" replace />;
+
     return (
         <div className="app_layout">
             <Header key={user?.id ?? 'guest'} categories={catalog.categories} loggedIn={Boolean(user)}
@@ -110,8 +113,8 @@ function Dictionary() {
                 <Routes>
                     <Route path="/" element={library} />
                     <Route path="/library/:categoryId" element={library} />
-                    <Route path="/mine" element={library} />
-                    <Route path="/favorites" element={library} />
+                    <Route path="/mine" element={privateLibrary} />
+                    <Route path="/favorites" element={privateLibrary} />
                     <Route path="/login" element={<AuthPage key="login"
                         onLogin={user => setSession({ loading: false, user })} />} />
                     <Route path="/signup" element={<AuthPage key="signup" signup />} />

@@ -1,5 +1,19 @@
 import { BASE_URL, getErrorMessage } from './client';
 
+// 현재 사용자가 즐겨찾기한 항목이 있는 세부 카테고리 번호만 가져옵니다.
+export async function getFavoriteSubcategoryIds(signal) {
+    const res = await fetch(BASE_URL + '/favorite/subcategories', {
+        signal,
+        credentials: 'include',
+        cache: 'no-store',
+    });
+
+    if (!res.ok) {
+        throw new Error(await getErrorMessage(res));
+    }
+    return res.json();
+}
+
 // 즐겨찾기 목록 조회
 export async function getFavorites(query, signal) {
     const params = new URLSearchParams();

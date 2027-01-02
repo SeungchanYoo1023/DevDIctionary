@@ -312,7 +312,7 @@ public class EntryService {
                 ids.add(entry.id());
             }
 
-            // 공용과 개인 항목은 테이블이 달라 같은 ID를 가질 수 있습니다.
+            // 공용과 개인 항목은 테이블이 달라 같은 ID를 가질 수 있음
             Set<Long> defaults = favoriteRepository.findDefaultFavoriteIds(userId, ids);
             Set<Long> personal = favoriteRepository.findPersonalFavoriteIds(userId, ids);
             for (int i = 0; i < content.size(); i++) {
@@ -326,7 +326,7 @@ public class EntryService {
                 content.set(i, entry.withFavorite(favorite));
             }
         }
-        // 48개로 자르기 전의 전체 검색 결과 수를 함께 보냅니다.
+
         return new EntryPageResponse(content, hasNext, entryListResponses.size());
     }
 

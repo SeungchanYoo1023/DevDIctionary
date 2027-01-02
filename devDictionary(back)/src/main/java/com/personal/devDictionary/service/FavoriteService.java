@@ -33,6 +33,15 @@ public class FavoriteService {
     private final EntryRepository entryRepository;
     private final UserEntryRepository userEntryRepository;
     private final UserRepository userRepository;
+
+    @Transactional(readOnly = true)
+    public List<Long> getFavoriteSubcategoryIds(Long userId) {
+        if (userId == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_REQUIRE", "로그인 후 이용 가능합니다.");
+        }
+        return favoriteRepository.findFavoriteSubcategoryIds(userId);
+    }
+
     // 조회
     @Transactional(readOnly = true)
     public EntryPageResponse getFavorites(Long subCategoryId, Long userId, int page, String sort, String keyword){

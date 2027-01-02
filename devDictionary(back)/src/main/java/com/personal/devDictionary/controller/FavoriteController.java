@@ -9,12 +9,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/favorite")
 @RequiredArgsConstructor
 public class FavoriteController {
     private final FavoriteService favoriteService;
+
+    // 사용자 번호는 요청 파라미터 대신 로그인 세션에서 확인합니다.
+    @GetMapping("/subcategories")
+    public List<Long> getFavoriteSubcategoryIds(HttpServletRequest request) {
+        return favoriteService.getFavoriteSubcategoryIds(Common.getLoginUserId(request));
+    }
 
     @GetMapping
     public ResponseEntity<EntryPageResponse> getFavorite(
